@@ -40,7 +40,7 @@ small, .muted, .note { color: var(--muted) }
 label { display: block; color: var(--muted); font: 11px 'DM Mono', monospace; margin-bottom: 7px; letter-spacing: .04em }
 input, select, textarea, button { font: inherit; border: 1px solid var(--border); border-radius: 4px; background: var(--panel-deep); color: var(--text); padding: 10px 11px; min-width: 0 }
 input, select { width: 100%; height: 38px }
-input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible, summary:focus-visible { outline: 1px solid rgba(231, 189, 104, .82); outline-offset: 2px; box-shadow: 0 0 9px rgba(231, 189, 104, .26) }
+input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible, summary:focus-visible { outline: none; outline-offset: 0; box-shadow: 0 0 4px 1px rgba(255, 214, 110, .9), 0 0 13px 3px rgba(231, 189, 104, .62), 0 0 26px 6px rgba(231, 189, 104, .3) }
 button { cursor: pointer; transition: border-color .16s ease, background-color .16s ease, color .16s ease }
 button:hover { border-color: var(--ice); color: var(--ice) }
 button.primary { background: var(--gold); color: #151107; border-color: var(--gold); font-weight: 700 }
@@ -74,7 +74,7 @@ td:nth-child(8) { min-width: 310px }
 .number-stepper .stepper-input { width: 100%; min-width: 0; height: 38px; padding: 0 6px; border-radius: 4px 0 0 4px; -moz-appearance: textfield }
 .number-stepper .stepper-input::-webkit-inner-spin-button,
 .number-stepper .stepper-input::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none }
-.number-stepper:focus-within { border-radius: 4px; outline: 1px solid rgba(231, 189, 104, .82); outline-offset: 2px; box-shadow: 0 0 9px rgba(231, 189, 104, .26) }
+.number-stepper:focus-within { border-radius: 4px; box-shadow: 0 0 4px 1px rgba(255, 214, 110, .9), 0 0 13px 3px rgba(231, 189, 104, .62), 0 0 26px 6px rgba(231, 189, 104, .3) }
 .number-stepper .stepper-input:focus { outline: 0; box-shadow: none }
 .number-stepper button:focus-visible { outline: 0; box-shadow: none }
 .stepper-controls { display: grid; grid-template-rows: 1fr 1fr; height: 38px }
@@ -109,9 +109,11 @@ tr:hover td { background: rgba(53, 129, 126, .07) }
 .operation-title-field { min-width: 0 }
 .operation-date-field, .operation-time-field { min-width: 0 }
 .operation-meta button { white-space: nowrap }
-.time-cell { position: relative; width: 82px; min-width: 82px }
-.time-cell input { display: block; width: 82px; min-width: 82px; max-width: 82px; padding: 9px 4px }
-.day-badge { position: absolute; top: calc(100% + 2px); left: 8px; z-index: 2; color: var(--gold); font: 10px 'DM Mono', monospace; letter-spacing: .04em; white-space: nowrap; pointer-events: none }
+#pilots .time-cell { position: relative; width: 82px; min-width: 82px; margin: 0; padding: 0; overflow: visible }
+#pilots .time-cell input { display: block; width: 82px; min-width: 82px; max-width: 82px; margin: 0; padding: 9px 4px }
+#pilots .day-badge { position: absolute; top: 40px; left: 8px; z-index: 2; margin: 0; padding: 0; color: var(--gold); font: 10px/12px 'DM Mono', monospace; letter-spacing: .04em; white-space: nowrap; pointer-events: none }
+#pilots tr:not(:last-child) td { padding-bottom: 18px; border-bottom: 1px solid var(--border-soft) }
+#pilots tr:last-child td { padding-bottom: 18px }
 .running { color: var(--green) }
 .paused { color: var(--amber) }
 .ended { color: var(--muted) }
@@ -122,6 +124,17 @@ tr:hover td { background: rgba(53, 129, 126, .07) }
 button.compact { padding: 7px 9px; font-size: 12px; margin: 2px }
 .inventory table { min-width: 750px }
 .inventory td { width: auto !important; min-width: 0 !important }
+.inventory-import { background: var(--bg); margin-top: 22px; margin-bottom: 0; padding: 20px }
+.inventory-import h2 { margin-bottom: 10px }
+.inventory-import > .note { margin: 0 0 18px; max-width: 88ch }
+.inventory-import > .grid { margin: 0 0 14px; gap: 14px 16px }
+.inventory-import textarea { display: block; margin: 0; min-height: 144px }
+.inventory-import .actions { margin-top: 14px; gap: 10px 12px }
+.inventory-import #importStatus { margin: 14px 0 0; min-height: 0 }
+.inventory-import details { margin-top: 20px }
+.inventory-import details .grid { margin-top: 16px !important; gap: 14px 16px }
+.inventory-import details .actions { margin-top: 16px }
+.inventory-import details > .note { margin: 16px 0 0 }
 .result-table { min-width: 600px }
 .result-table td { width: auto !important; min-width: 0 !important }
 .result-table th { white-space: nowrap }
