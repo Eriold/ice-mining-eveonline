@@ -497,6 +497,11 @@ function calculate(persist=true){
   {
     hour12:false
   });
+  $('eveClock').textContent=new Date().toLocaleTimeString('en-GB',
+  {
+    timeZone:'UTC',
+    hour12:false
+  });
   document.querySelectorAll('[data-timer]').forEach(t=>{
     t.textContent=elapsed(d.rows[+t.dataset.timer].ms)
   });
