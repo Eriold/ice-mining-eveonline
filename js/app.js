@@ -182,6 +182,23 @@ function input(type,value,fn,disabled=false){
   x.oninput=()=>fn(x.value);
   return x
 }
+function numberStepper(value,fn,disabled=false,step=.05){
+  const wrap=el('div',undefined,'number-stepper'),
+  x=input('number',value,fn,disabled),
+  controls=el('div',undefined,'stepper-controls');
+  x.className='stepper-input';
+  x.step=step;
+  const adjust=delta=>{
+    const next=Math.max(0,Math.round((num(x.value)+delta)*100)/100);
+    x.value=next;
+    fn(x.value)
+  };
+  button(controls,'',()=>adjust(step),disabled,'stepper-button stepper-up');
+  button(controls,'',()=>adjust(-step),disabled,'stepper-button stepper-down');
+  wrap.append(x,controls);
+  wrap.input=x;
+  return wrap
+}
 function cell(tr,node){
   const td=el('td');
   td.append(node);
@@ -192,6 +209,7 @@ function button(parent,label,fn,disabled=false,cls='compact'){
   const b=el('button',
   label,
   cls);
+  b.type='button';
   b.disabled=disabled;
   b.onclick=fn;
   parent.append(b);
@@ -229,7 +247,7 @@ function render(){
       calculate()
     },
     locked));
-    const role=el('select');
+    const role=el('select',undefined,'role-select');
     roles.forEach(r=>{
       const o=el('option',
       r);
@@ -246,26 +264,28 @@ function render(){
     cell(tr,
     role);
     const manual=locked||p.status==='running'||p.status==='retired';
-    const h=input('number',
+    const h=numberStepper(
     Math.floor(p.acc/3600000),
     v=>{
-      p.acc=(num(v)*60+num(m.value))*60000;
+      p.acc=(num(v)*60+num(m.input.value))*60000;
       calculate()
     },
-    manual);
-    const m=input('number',
+    manual,
+    1);
+    const m=numberStepper(
     Math.floor(p.acc/60000)%60,
     v=>{
-      p.acc=(num(h.value)*60+num(v))*60000;
+      p.acc=(num(h.input.value)*60+num(v))*60000;
       calculate()
     },
-    manual);
+    manual,
+    1);
     cell(tr,
     h);
     cell(tr,
     m);
     cell(tr,
-    input('number',
+    numberStepper(
     p.w,
     v=>{
       p.w=num(v);
