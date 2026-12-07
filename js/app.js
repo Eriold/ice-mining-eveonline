@@ -511,6 +511,75 @@ function distribution(now=Date.now()){
     0)
   }
 }
+function renderResults(d){
+  const root=$('results'),
+  signature=JSON.stringify([d.rows.length,d.materials.map(x=>x.name),d.estimated]);
+  let table=root.querySelector('.result-table');
+  if(!table||table.dataset.signature!==signature){
+    root.replaceChildren();
+    table=el('table',
+    undefined,
+    'result-table');
+    table.dataset.signature=signature;
+    const head=el('thead'),
+    hr=el('tr');
+    ['Piloto',
+    'Tiempo',
+    'Participaci\u00f3n',
+    ...d.materials.map(x=>x.name),
+    'Total unidades',
+    d.estimated?'ISK estimado (proporcional)':'ISK (precios unitarios)'].forEach(v=>hr.append(el('th',
+    v)));
+    head.append(hr);
+    table.append(head,el('tbody'));
+    root.append(table)
+  }
+  const body=table.tBodies[0],
+  rows=[...d.rows.map((p,
+  i)=>[p.name,
+  elapsed(p.ms),
+  fmt(p.fraction*100)+'%',
+  ...d.materials.map(x=>fmt(x.shares[i])),
+  fmt(p.units),
+  fmt(p.value)]),
+  ['TOTAL ASIGNADO',
+  '',
+  fmt(d.rows.reduce((a,
+  p)=>a+p.fraction,
+  0)*100)+'%',
+  ...d.materials.map(x=>fmt(x.total-x.left)),
+  fmt(d.total-d.left),
+  fmt(d.rows.reduce((a,
+  p)=>a+p.value,
+  0))]];
+  while(body.rows.length<rows.length)body.append(el('tr'));
+  while(body.rows.length>rows.length)body.lastElementChild.remove();
+  rows.forEach((values,
+  i)=>{
+    const tr=body.rows[i];
+    while(tr.cells.length<values.length)tr.append(el('td'));
+    while(tr.cells.length>values.length)tr.lastElementChild.remove();
+    values.forEach((value,
+    j)=>{
+      const cell=tr.cells[j],text=String(value);
+      if(cell.textContent!==text){
+        if(cell.firstChild?.nodeType===3)cell.firstChild.data=text;
+        else cell.textContent=text
+      }
+    })
+  });
+  let warning=root.querySelector('.warning');
+  if(d.left){
+    if(!warning){
+      warning=el('p',
+      undefined,
+      'warning');
+      root.append(warning)
+    }
+    warning.textContent='Hay unidades sin repartir: verifica los tiempos y multiplicadores.'
+  }
+  else warning?.remove()
+}
 function calculate(persist=true){
   const d=distribution();
   $('clock').textContent=new Date().toLocaleString('es-CO',
@@ -533,53 +602,7 @@ function calculate(persist=true){
   $('time').textContent=fmt(d.rows.reduce((a,
   p)=>a+p.ms,
   0)/3600000)+' h';
-  const root=$('results');
-  root.replaceChildren();
-  const table=el('table',
-  undefined,
-  'result-table'),
-  head=el('thead'),
-  hr=el('tr');
-  ['Piloto',
-  'Tiempo',
-  'Participación',
-  ...d.materials.map(x=>x.name),
-  'Total unidades',
-  d.estimated?'ISK estimado (proporcional)':'ISK (precios unitarios)'].forEach(v=>hr.append(el('th',
-  v)));
-  head.append(hr);
-  table.append(head);
-  const body=el('tbody');
-  d.rows.forEach((p,
-  i)=>{
-    const tr=el('tr');
-    [p.name,
-    elapsed(p.ms),
-    fmt(p.fraction*100)+'%',
-    ...d.materials.map(x=>fmt(x.shares[i])),
-    fmt(p.units),
-    fmt(p.value)].forEach(v=>tr.append(el('td',
-    v)));
-    body.append(tr)
-  });
-  const tr=el('tr');
-  ['TOTAL ASIGNADO',
-  '',
-  fmt(d.rows.reduce((a,
-  p)=>a+p.fraction,
-  0)*100)+'%',
-  ...d.materials.map(x=>fmt(x.total-x.left)),
-  fmt(d.total-d.left),
-  fmt(d.rows.reduce((a,
-  p)=>a+p.value,
-  0))].forEach(v=>tr.append(el('td',
-  v)));
-  body.append(tr);
-  table.append(body);
-  root.append(table);
-  if(d.left)root.append(el('p',
-  'Hay unidades sin repartir: verifica los tiempos y multiplicadores.',
-  'warning'));
+  renderResults(d);
   if(persist)save()
 }
 // Operation controls and exports

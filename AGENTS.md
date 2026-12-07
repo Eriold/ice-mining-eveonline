@@ -29,6 +29,7 @@
 - La tabla de pilotos conserva separacion inferior de 6px mediante `padding-bottom: 18px`; la linea divisoria debe mantenerse visible y el espacio debe quedar transparente.
 - El CSS de `Dia X` esta aislado con `#pilots .time-cell` y `#pilots .day-badge`.
 - El cubito pixel art oficial esta en `assets/ice-cube-favicon.png`; se usa como favicon y al final del titulo principal.
+- Las fuentes `Chakra Petch` y `DM Mono` estan autoalojadas en `assets/fonts/`; no volver a agregar imports de Google Fonts.
 
 ### Panel de inventario
 
