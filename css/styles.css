@@ -124,6 +124,20 @@ tr:hover td { background: rgba(53, 129, 126, .07) }
 button.compact { padding: 7px 9px; font-size: 12px; margin: 2px }
 .inventory table { min-width: 750px }
 .inventory td { width: auto !important; min-width: 0 !important }
+.inventory > .scroll table { table-layout: fixed; min-width: 720px }
+.inventory > .scroll th,
+.inventory > .scroll td { padding: 8px }
+.inventory > .scroll th:nth-child(1),
+.inventory > .scroll td:nth-child(1) { width: 36% !important }
+.inventory > .scroll th:nth-child(2),
+.inventory > .scroll td:nth-child(2) { width: 16% !important }
+.inventory > .scroll th:nth-child(3),
+.inventory > .scroll td:nth-child(3) { width: 14% !important }
+.inventory > .scroll th:nth-child(4),
+.inventory > .scroll td:nth-child(4) { width: 18% !important }
+.inventory > .scroll th:nth-child(5),
+.inventory > .scroll td:nth-child(5) { width: 16% !important }
+.inventory > .scroll td input { width: 100%; min-width: 0 }
 .inventory-import { background: var(--bg); margin-top: 22px; margin-bottom: 0; padding: 20px }
 .inventory-import h2 { margin-bottom: 10px }
 .inventory-import > .note { margin: 0 0 18px; max-width: 88ch }
