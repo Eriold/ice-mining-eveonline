@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <title>
+   Ice Fleet | Operación minera
+  </title>
+  <link href="css/styles.css" rel="stylesheet"/>
+ </head>
+ <body>
+  <main>
+   <header>
+    <div class="eyebrow">
+     EVE ONLINE / FLEET LOGISTICS · V6
+    </div>
+    <h1>
+     Reparto de minería de hielo
+    </h1>
+    <p class="muted">
+     Control de participación y distribución por material.
+    </p>
+   </header>
+   <section class="panel">
+    <div class="toolbar">
+     <h2>
+      01 · Operación
+     </h2>
+     <strong id="opStatus">
+     </strong>
+     <button class="primary" id="finish">
+      Finalizar operación
+     </button>
+     <button id="reset">
+      Nueva operación
+     </button>
+    </div>
+    <p class="clock">
+     Hora local del PC:
+     <strong id="clock">
+     </strong>
+    </p>
+    <p class="note" id="finishedAt">
+    </p>
+    <p class="note">
+     Finalizar congela todos los cronómetros y bloquea los tiempos y multiplicadores. Puedes completar el inventario después de finalizar.
+    </p>
+   </section>
+   <section class="panel">
+    <h2>
+     02 · Pilotos
+     <small id="count">
+     </small>
+    </h2>
+    <p class="note">
+     Indica la fecha y hora de inicio o pulsa Iniciar ahora. Pausar conserva el tiempo; reanudar suma un nuevo tramo. Retirar conserva la participación y permite reincorporar al piloto. Los tiempos manuales también se pueden acumular.
+    </p>
+    <div class="scroll">
+     <table>
+      <thead>
+       <tr>
+        <th>
+         Piloto
+        </th>
+        <th>
+         Función
+        </th>
+        <th>
+         Horas manuales
+        </th>
+        <th>
+         Minutos manuales
+        </th>
+        <th>
+         Multiplicador
+        </th>
+        <th>
+         Inicio local
+        </th>
+        <th>
+         Tiempo total
+        </th>
+        <th>
+         Estado / acciones
+        </th>
+       </tr>
+      </thead>
+      <tbody id="pilots">
+      </tbody>
+     </table>
+    </div>
+    <div class="actions">
+     <button id="add">
+      + Añadir piloto
+     </button>
+     <button id="equal">
+      Igualar multiplicadores
+     </button>
+     <button id="weights">
+      Restaurar multiplicadores
+     </button>
+    </div>
+   </section>
+   <section class="panel inventory">
+    <h2>
+     03 · Inventario de hielo
+    </h2>
+    <p class="note">
+     Introduce unidades reales disponibles, no m³. Registra cada pila solo una vez, en su estado final. Los precios unitarios son opcionales. También puedes registrar el valor total de una valoración de Janice sin API.
+    </p>
+    <div class="panel" style="background:var(--bg)">
+     <h2>
+      Importar inventario desde EVE / Janice
+     </h2>
+     <p class="note">
+      Pega 2 columnas (nombre y cantidad) o las 5 columnas de Janice (nombre, cantidad, porcentaje, Buy, Sell). Los precios se calculan automáticamente.
+     </p>
+     <div class="grid">
+      <div>
+       <label for="quoteMode">
+        Precio de referencia de Janice
+       </label>
+       <select id="quoteMode">
+        <option value="split">
+         Split (promedio)
+        </option>
+        <option value="buy">
+         Buy (compra)
+        </option>
+        <option value="sell">
+         Sell (venta)
+        </option>
+       </select>
+      </div>
+     </div>
+     <textarea id="bulk" placeholder="Compressed Clear Icicle IV-Grade	159	100.00	290500.00	338600.00
+Compressed Dark Glitter	1046	100.00	367800.00	427900.00" rows="6"></textarea>
+     <div class="actions">
+      <button class="primary" id="importReplace">
+       Importar y reemplazar cantidades
+      </button>
+      <button id="importAdd">
+       Sumar al inventario
+      </button>
+      <button id="copyInventory">
+       Copiar inventario para Janice
+      </button>
+      <a href="https://janice.e-351.com/" rel="noopener noreferrer" target="_blank">
+       Abrir Janice
+      </a>
+     </div>
+     <p class="note" id="importStatus" role="status">
+     </p>
+     <details>
+      <summary>
+       Valoración global manual de Janice (opcional)
+      </summary>
+      <div class="grid" style="margin-top:12px">
+       <div>
+        <label for="janiceUrl">
+         Enlace de valoración
+        </label>
+        <input id="janiceUrl" placeholder="https://janice.e-351.com/a/..." type="url"/>
+       </div>
+       <div>
+        <label for="janiceTotal">
+         Valor total estimado (ISK)
+        </label>
+        <input id="janiceTotal" inputmode="decimal" placeholder="738903250" type="text"/>
+       </div>
+       <div>
+        <label for="priceMode">
+         Modalidad de valoración
+        </label>
+        <select id="priceMode">
+         <option value="split">
+          Split
+         </option>
+         <option value="buy">
+          Buy
+         </option>
+         <option value="sell">
+          Sell
+         </option>
+         <option value="other">
+          Otra
+         </option>
+        </select>
+       </div>
+      </div>
+      <div class="actions">
+       <button id="openJanice">
+        Abrir valoración en Janice
+       </button>
+       <button class="primary" id="applyValuation">
+        Aplicar valoración
+       </button>
+       <button id="clearValuation">
+        Quitar valoración
+       </button>
+      </div>
+      <p class="note">
+       Copia el inventario a Janice, abre su resultado y pega aquí el enlace y el total en ISK. No se consulta automáticamente el enlace. El valor se distribuye proporcionalmente al tiempo ponderado, sin modificar las unidades de hielo. Si cambian las cantidades, confirma una nueva valoración.
+      </p>
+      <p class="note" id="priceStatus" role="status">
+      </p>
+     </details>
+    </div>
+    <div class="scroll">
+     <table>
+      <thead>
+       <tr>
+        <th>
+         Tipo de hielo
+        </th>
+        <th>
+         Sin comprimir (unidades)
+        </th>
+        <th>
+         ISK / unidad
+        </th>
+        <th>
+         Comprimido (unidades)
+        </th>
+        <th>
+         ISK / unidad
+        </th>
+       </tr>
+      </thead>
+      <tbody id="inventory">
+      </tbody>
+     </table>
+    </div>
+    <div class="actions">
+     <button id="custom">
+      + Añadir otro material
+     </button>
+    </div>
+    <p class="note warning" id="legacy">
+    </p>
+   </section>
+   <section class="panel">
+    <h2>
+     04 · Reparto por piloto
+    </h2>
+    <div class="stats">
+     <div class="stat">
+      <small>
+       Unidades totales
+      </small>
+      <strong id="units">
+      </strong>
+     </div>
+     <div class="stat">
+      <small>
+       Valor total (ISK)
+      </small>
+      <strong id="value">
+      </strong>
+     </div>
+     <div class="stat">
+      <small>
+       Horas acumuladas
+      </small>
+      <strong id="time">
+      </strong>
+     </div>
+     <div class="stat">
+      <small>
+       Sin repartir
+      </small>
+      <strong id="left">
+      </strong>
+     </div>
+    </div>
+    <div class="scroll" id="results">
+    </div>
+    <div class="actions">
+     <button class="primary" id="copy">
+      Copiar reparto
+     </button>
+     <button id="csv">
+      Exportar CSV
+     </button>
+    </div>
+    <p id="status" role="status">
+    </p>
+   </section>
+   <section class="panel">
+    <h2>
+     Criterio de reparto
+    </h2>
+    <p class="note">
+     Participación = tiempo activo × multiplicador / suma de puntos. Se aplica el mismo porcentaje a cada material y estado de compresión, con redondeo por mayores residuos. Los empates se resuelven por orden de inscripción. No se cuentan las pausas. Los datos se guardan localmente si el navegador lo permite.
+    </p>
+   </section>
+  </main>
+  <script defer="" src="js/app.js">
+  </script>
+ </body>
+</html>
+
