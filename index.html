@@ -36,12 +36,31 @@
       Nueva operación
      </button>
     </div>
+    <div class="operation-meta">
+     <div class="operation-title-field">
+      <label for="opTitle">Título de la operación</label>
+      <input id="opTitle" placeholder="Ej. Moon Ice Run" type="text"/>
+     </div>
+     <div class="operation-date-field">
+      <label for="opDate">Fecha global</label>
+      <input id="opDate" type="date"/>
+     </div>
+     <div class="operation-time-field">
+      <label for="opStartTime">Inicio 24 h</label>
+      <input id="opStartTime" inputmode="numeric" maxlength="8" placeholder="HH:MM:SS" type="text"/>
+     </div>
+     <button class="primary" id="startOperation">
+      Iniciar con pilotos actuales
+     </button>
+    </div>
     <p class="clock">
      Hora local del PC:
      <strong id="clock">
      </strong>
     </p>
     <p class="note" id="finishedAt">
+    </p>
+    <p class="note" id="startedAt">
     </p>
     <p class="note">
      Finalizar congela todos los cronómetros y bloquea los tiempos y multiplicadores. Puedes completar el inventario después de finalizar.
@@ -54,7 +73,7 @@
      </small>
     </h2>
     <p class="note">
-     Indica la fecha y hora de inicio o pulsa Iniciar ahora. Pausar conserva el tiempo; reanudar suma un nuevo tramo. Retirar conserva la participación y permite reincorporar al piloto. Los tiempos manuales también se pueden acumular.
+     Pulsa Iniciar con pilotos actuales para dar la misma hora a quienes ya están presentes. Los que lleguen después se añaden y se activan manualmente. La fecha es global y cada piloto solo necesita una hora en formato 24 h; el sistema calcula automáticamente si pertenece al día 1 o al día 2. Pausar conserva el tiempo; reanudar suma un nuevo tramo. Retirar conserva la participación y permite reincorporar al piloto.
     </p>
     <div class="scroll">
      <table>
@@ -76,7 +95,7 @@
          Multiplicador
         </th>
         <th>
-         Inicio local
+         Hora inicio · 24 h
         </th>
         <th>
          Tiempo total

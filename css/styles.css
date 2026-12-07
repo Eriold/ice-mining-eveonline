@@ -49,16 +49,16 @@ button:disabled, input:disabled, select:disabled { opacity: .42; cursor: not-all
 a { color: var(--ice); text-underline-offset: 3px }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; align-items: center }
 .scroll { overflow-x: auto; scrollbar-color: var(--ice-dim) var(--panel-deep); scrollbar-width: thin }
-table { width: 100%; border-collapse: collapse; min-width: 1050px }
+table { width: 100%; border-collapse: collapse; min-width: 1200px }
 th, td { text-align: left; padding: 12px 8px; border-bottom: 1px solid var(--border-soft); vertical-align: middle }
 th { color: var(--muted); font: 11px 'DM Mono', monospace; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap }
 td { color: var(--text) }
 td:first-child { min-width: 155px }
 td:nth-child(2) { min-width: 140px }
 td:nth-child(3), td:nth-child(4), td:nth-child(5) { width: 90px }
-td:nth-child(6) { min-width: 205px }
+td:nth-child(6) { min-width: 145px }
 td:nth-child(7) { min-width: 95px }
-td:nth-child(8) { min-width: 160px }
+td:nth-child(8) { min-width: 310px }
 tr:hover td { background: rgba(53, 129, 126, .07) }
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px }
 .stat { background: var(--panel-deep); border: 1px solid var(--border-soft); border-radius: 5px; padding: 15px; overflow-wrap: anywhere }
@@ -77,6 +77,13 @@ tr:hover td { background: rgba(53, 129, 126, .07) }
 .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap }
 .toolbar h2 { margin: 0; flex: 1 }
 .toolbar strong { font: 11px 'DM Mono', monospace; letter-spacing: .06em }
+.operation-meta { display: grid; grid-template-columns: minmax(240px, 1fr) 150px 125px auto; align-items: end; gap: 12px; margin: 18px 0 4px }
+.operation-title-field { min-width: 0 }
+.operation-date-field, .operation-time-field { min-width: 0 }
+.operation-meta button { white-space: nowrap }
+.time-cell { display: grid; gap: 4px; min-width: 116px }
+.time-cell input { min-width: 116px; padding: 9px 8px }
+.day-badge { color: var(--gold); font: 10px 'DM Mono', monospace; letter-spacing: .04em }
 .running { color: var(--green) }
 .paused { color: var(--amber) }
 .ended { color: var(--muted) }
@@ -107,5 +114,8 @@ textarea { width: 100%; background: #060d12; color: var(--text); padding: 13px; 
   .stat strong { font-size: 19px }
   .toolbar { align-items: stretch }
   .toolbar h2 { flex-basis: 100% }
+  .operation-meta { grid-template-columns: 1fr 1fr; align-items: stretch }
+  .operation-title-field { min-width: 0 }
+  .operation-meta button { width: 100%; grid-column: 1 / -1 }
   .line { font-size: 13px }
 }

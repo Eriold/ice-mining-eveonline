@@ -45,6 +45,10 @@ const item=name=>({
   cp:0
 });
 const defaults=()=>({
+  title:'',
+  operationDate:'',
+  operationStartTime:'',
+  startedAt:null,
   finished:null,
   pilots:[pilot('Example minner'),
   pilot('Example eyes',
@@ -81,6 +85,18 @@ try{
 }
 catch(e){
 }
+if(typeof state.title!=='string')state.title='';
+if(typeof state.operationDate!=='string')state.operationDate='';
+if(typeof state.operationStartTime!=='string')state.operationStartTime='';
+if(!Number.isFinite(state.startedAt)){
+  const starts=state.pilots.map(p=>p.first).filter(Number.isFinite);
+  state.startedAt=starts.length?Math.min(...starts):null
+}
+if(state.startedAt!==null){
+  const startParts=localParts(state.startedAt);
+  if(!state.operationDate)state.operationDate=startParts.date;
+  if(!state.operationStartTime)state.operationStartTime=startParts.time
+}
 function save(){
   try{
     localStorage.setItem(key,
@@ -96,10 +112,40 @@ function el(tag,text,cls){
   if(cls)x.className=cls;
   return x
 }
-function localDate(ms){
+function localParts(ms){
   const d=new Date(ms);
-  return new Date(ms-d.getTimezoneOffset()*60000).toISOString().slice(0,
-  16)
+  const v=new Date(ms-d.getTimezoneOffset()*60000).toISOString();
+  return {
+    date:v.slice(0,10),
+    time:v.slice(11,19)
+  }
+}
+function ensureOperationClock(){
+  const parts=localParts(Date.now());
+  if(!state.operationDate)state.operationDate=parts.date;
+  if(!state.operationStartTime)state.operationStartTime=parts.time
+}
+function normalizedTime(v){
+  return v.length===5?v+':00':v
+}
+function validClockTime(v){
+  return /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(v)
+}
+function manualStartTimestamp(time){
+  if(!validClockTime(time))return NaN;
+  ensureOperationClock();
+  const selected=normalizedTime(time),
+  base=normalizedTime(state.operationStartTime),
+  dayOffset=selected<base?86400000:0;
+  return new Date(state.operationDate+'T'+selected).getTime()+dayOffset
+}
+function operationDay(ms){
+  if(!Number.isFinite(ms))return '';
+  ensureOperationClock();
+  const base=new Date(state.operationDate+'T00:00:00').getTime(),
+  current=new Date(ms),
+  currentDay=new Date(current.getFullYear(),current.getMonth(),current.getDate()).getTime();
+  return 'Día '+(Math.round((currentDay-base)/86400000)+1)
 }
 function duration(p,now=Date.now()){
   return num(p.acc)+(p.status==='running'&&Number.isFinite(p.start)?Math.max(0,
@@ -154,13 +200,22 @@ function button(parent,label,fn,disabled=false,cls='compact'){
 // Pilot interface and inventory table
 function render(){
   const locked=state.finished!==null;
+  ensureOperationClock();
   $('finish').disabled=locked;
+  $('opTitle').value=state.title||'';
+  $('opTitle').disabled=locked||state.startedAt!==null;
+  $('opDate').value=state.operationDate;
+  $('opDate').disabled=locked||state.startedAt!==null;
+  $('opStartTime').value=state.operationStartTime;
+  $('opStartTime').disabled=locked||state.startedAt!==null;
+  $('startOperation').disabled=locked||state.startedAt!==null;
   $('add').disabled=locked;
   $('equal').disabled=locked;
   $('weights').disabled=locked;
   $('opStatus').textContent=locked?'FINALIZADA':'EN CURSO';
   $('opStatus').className=locked?'ended':'running';
   $('finishedAt').textContent=locked?'Finalizada: '+new Date(state.finished).toLocaleString('es-CO'):'';
+  $('startedAt').textContent=state.startedAt!==null?'Inicio de operación: '+new Date(state.startedAt).toLocaleString('es-CO'):'';
   const body=$('pilots');
   body.replaceChildren();
   state.pilots.forEach((p,
@@ -217,14 +272,16 @@ function render(){
       calculate()
     },
     locked));
-    const st=input('datetime-local',
-    p.first===null?'':localDate(p.first),
-    ()=>{
-    },
-    locked||p.status!=='ready');
-    st.className='time-input';
-    st.onchange=()=>{
-      const t=new Date(st.value).getTime();
+    const parts=p.first===null?{time:''}:localParts(p.first),
+    timeBox=el('div',undefined,'time-cell'),
+    timeInput=input('text',parts.time,()=>{
+    },locked||p.status!=='ready');
+    timeInput.inputMode='numeric';
+    timeInput.maxLength=8;
+    timeInput.placeholder='HH:MM:SS';
+    const commitManualStart=()=>{
+      if(!timeInput.value)return;
+      const t=manualStartTimestamp(timeInput.value);
       if(!Number.isFinite(t)||t>Date.now()){
         alert('Selecciona una fecha y hora válida, no futura.');
         render();
@@ -234,8 +291,11 @@ function render(){
       t);
       render()
     };
+    timeInput.onchange=commitManualStart;
+    timeBox.append(timeInput);
+    if(p.first!==null)timeBox.append(el('span',operationDay(p.first),'day-badge'));
     cell(tr,
-    st);
+    timeBox);
     const tm=el('span',
     elapsed(duration(p)),
     'timer');
@@ -508,6 +568,35 @@ $('equal').onclick=()=>{
 };
 $('weights').onclick=()=>{
   state.pilots.forEach(p=>p.w=weight(p.role));
+  render()
+};
+$('opTitle').oninput=()=>{
+  state.title=$('opTitle').value;
+  save()
+};
+$('opDate').onchange=()=>{
+  state.operationDate=$('opDate').value;
+  save()
+};
+$('opStartTime').onchange=()=>{
+  state.operationStartTime=$('opStartTime').value;
+  save()
+};
+$('startOperation').onclick=()=>{
+  if(state.finished!==null||state.startedAt!==null)return;
+  const date=$('opDate').value,
+  time=$('opStartTime').value,
+  now=new Date(date+'T'+normalizedTime(time)).getTime();
+  if(!date||!validClockTime(time)||!Number.isFinite(now)||now>Date.now()){
+    alert('Selecciona una fecha y hora de inicio válidas, no futuras.');
+    return
+  }
+  state.operationDate=date;
+  state.operationStartTime=normalizedTime(time);
+  state.startedAt=now;
+  state.pilots.forEach(p=>{
+    if(p.status==='ready')resume(p,now)
+  });
   render()
 };
 $('finish').onclick=()=>{
