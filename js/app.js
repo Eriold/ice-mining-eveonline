@@ -1,8 +1,18 @@
 'use strict';
-const $=id=>document.getElementById(id),key='ice-fleet-v3',roles=['Minero',
-'Vigilante',
-'Porpoise',
-'Otro'],weight=r=>r==='Porpoise'?1.2:r==='Vigilante'?.8:1;
+const $=id=>document.getElementById(id),key='ice-fleet-v3',roleWeights={
+  'Minero':1,
+  'Vigilante':.4,
+  'Combate (ratas)':.6,
+  'Combate (PvP)':.9,
+  'Recolector / Miasmos':.4,
+  'Porpoise':1.2,
+  'Porpoise (Core II)':1.35,
+  'Orca':2,
+  'Orca (Industrial Core)':2.5,
+  'Rorqual':3,
+  'Rorqual (Industrial Core)':3.75,
+  'Otro':1
+},roles=Object.keys(roleWeights),weight=r=>roleWeights[r]??1;
 const types=['Clear Icicle',
 'Enriched Clear Icicle',
 'White Glaze',
@@ -36,14 +46,13 @@ const item=name=>({
 });
 const defaults=()=>({
   finished:null,
-  pilots:[pilot('Amigo'),
-  pilot('Luzien',
+  pilots:[pilot('Example minner'),
+  pilot('Example eyes',
   'Vigilante'),
-  pilot('JKDawkins'),
-  pilot('Luz Darkpath',
-  'Porpoise'),
-  pilot('LuzienHulfer'),
-  pilot('Heriold')],
+  pilot('Example combat',
+  'Combate (PvP)'),
+  pilot('Example booster',
+  'Porpoise')],
   inventory:types.map(item)
 });
 let state=defaults();
